@@ -41,7 +41,7 @@
 
 1. **克隆项目**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/hm-234/20231201041.git
    cd 20231201041
    ```
 
