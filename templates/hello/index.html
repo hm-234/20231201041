@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Single Page</title>
+        <style>
+        </style>
+        <script>
+
+            // Shows given section with URL change
+            function showSection(section) {
+                // Change the browser URL without page reload
+                window.history.pushState({section: section}, '', `/sections/${section}/`);
+                
+                // Find section text from server
+                fetch(`/sections/${section}`)
+                .then(response => response.text())
+                .then(text => {
+                    // Log text and display on page
+                    console.log(text);
+                    document.querySelector('#content').innerHTML = text;
+                });
+            }
+
+            // Handle browser back/forward buttons
+            window.addEventListener('popstate', function(event) {
+                if (event.state && event.state.section) {
+                    loadSectionContent(event.state.section);
+                } else {
+                    // If no state, go back to home
+                    window.history.replaceState({}, '', '/');
+                    document.querySelector('#content').innerHTML = '<p>欢迎来到主页！请选择一个section。</p>';
+                }
+            });
+
+            // Load section content without changing URL
+            function loadSectionContent(section) {
+                fetch(`/sections/${section}`)
+                .then(response => response.text())
+                .then(text => {
+                    document.querySelector('#content').innerHTML = text;
+                });
+            }
+
+            // Check current URL on page load
+            function checkCurrentURL() {
+                const path = window.location.pathname;
+                const sectionMatch = path.match(/\/sections\/(\d+)\/?/);
+                
+                if (sectionMatch) {
+                    const section = sectionMatch[1];
+                    loadSectionContent(section);
+                    // Update browser history state
+                    window.history.replaceState({section: section}, '', `/sections/${section}/`);
+                } else {
+                    document.querySelector('#content').innerHTML = '<p>欢迎来到主页！请选择一个section。</p>';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                // Check URL on page load
+                checkCurrentURL();
+                
+                // Add button functionality
+                document.querySelectorAll('button').forEach(button => {
+                    button.onclick = function() {
+                        showSection(this.dataset.section);
+                    };
+                });
+            });
+        </script>
+    </head>
+    <body>
+        <h1>Hello!</h1>
+        <button data-section="1">Section 1</button>
+        <button data-section="2">Section 2</button>
+        <button data-section="3">Section 3</button>
+        <div id="content">
+        </div>
+    </body>
+</html>
